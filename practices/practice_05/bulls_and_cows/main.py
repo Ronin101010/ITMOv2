@@ -1,4 +1,5 @@
 from game import generate_secret, count_bulls_and_cows, is_valid_guess
+from progress import progress_score
 
 
 def play(length: int = 4, max_attempts: int = 10) -> None:
@@ -31,6 +32,12 @@ def play(length: int = 4, max_attempts: int = 10) -> None:
         if attempts >= max_attempts:
             print(f"Попытки закончились. Загаданное число: {secret}")
             return
+
+        # For valid, non-terminal turns, show progress and remaining attempts
+        score = progress_score(bulls, cows, length)
+        print(f"Прогресс: {score}%")
+        remaining = max_attempts - attempts
+        print(f"Осталось попыток: {remaining}")
 
 
 if __name__ == "__main__":

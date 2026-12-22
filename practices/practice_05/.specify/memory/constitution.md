@@ -1,50 +1,88 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+
+Version change: none → 1.0.0
+Modified principles: (initial adoption)
+Added sections: Core Principles; Unified Text Output Standard; Development Workflow; Governance
+Removed sections: none
+Follow-up TODOs: none
+-->
+
+# Bulls and Cows Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Unified CLI Text Output (NON-NEGOTIABLE)
+All user-visible CLI messages MUST follow the canonical phrases and formatting defined in
+“Unified Text Output Standard”. This standard fixes wording, spacing, punctuation, and where
+values appear. Messages are emitted to stdout; interactive prompts use a trailing space. No
+ANSI colors or emojis. Encoding is UTF-8.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Rationale: Stable, predictable strings make behavior consistent for users and tests.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Pure Core, Thin I/O Shell
+Game rules (secret generation, validation, bulls/cows counting) MUST be implemented in pure
+functions with no I/O or global state. CLI interaction is limited to a thin wrapper.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: Purity simplifies testing and avoids tight coupling between logic and interface.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Validation And Attempt Accounting
+Only valid guesses count toward the attempt limit. A valid guess is exactly N unique digits,
+all numeric, matching the configured length. Bulls/cows are computed for same-length inputs.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: This matches common expectations and prevents penalty for malformed input.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Minimal Tests For Core Rules
+Core functions MUST have unit tests covering: secret generation constraints; guess validation;
+bulls/cows tally including edge positions and repeated digits in input.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: Lightweight tests keep regressions low without overburdening a small project.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Simplicity And Consistency
+Prefer straightforward implementations and clear naming. Avoid premature abstractions.
+Keep messages and behaviors consistent with the standard; avoid introducing alternate phrasings.
+
+Rationale: Small projects benefit most from clarity and consistency over extensibility.
+
+## Unified Text Output Standard
+
+This section defines the exact CLI text protocol. Curly-braced tokens denote interpolated values.
+All lines end with a single newline (\n). No trailing whitespace except where leading spaces are
+explicitly defined.
+
+- Greeting: "Я загадал {length} уникальных цифр. Первая — не 0.\n"
+- Prompt (interactive): "Ваш вариант: " (note trailing space, newline provided by user input)
+- Invalid guess: "Нужно {length} уникальных цифр.\n"
+- Result line: "  Быки: {bulls}, Коровы: {cows}\n" (two leading spaces)
+- Victory: "Победа! Попыток: {attempts}. Загадано: {secret}\n"
+- Defeat: "Попытки закончились. Загаданное число: {secret}\n"
+
+Additional constraints:
+- Language: Russian. Encoding: UTF-8.
+- Punctuation and capitalization MUST match exactly as shown (including the long dash “—”).
+- No extra blank lines before/after messages.
+- stdout is used for all messages; stderr is reserved for unexpected runtime failures only.
+
+## Development Workflow
+
+- Keep core logic in importable modules; keep CLI in the entry script.
+- Tests run on core modules; they MUST not depend on stdin/stdout.
+- Small PRs with focused changes. Ensure message text changes are reflected here first.
+- Version bumps to this constitution follow Semantic Versioning as defined below.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution defines non-negotiable standards for this project’s behavior and workflow.
+Amendments:
+- Propose changes via PR updating this document.
+- Explain the motivation and impact; update tests and code after merge as needed.
+- Version this document using Semantic Versioning (CONSTITUTION_VERSION):
+  - MAJOR: Remove or redefine a principle/standard incompatibly.
+  - MINOR: Add or materially expand a principle/section.
+  - PATCH: Clarify wording without changing intent.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Compliance:
+- Reviewers verify new/changed messages conform to “Unified Text Output Standard”.
+- CI or tests SHOULD assert canonical strings where applicable.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
