@@ -1,0 +1,760 @@
+{
+  "name": "My workflow 91_2",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-5.2"
+        },
+        "options": {}
+      },
+      "id": "e2991771-12ed-4872-afc6-df60b890445b",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1792,
+        416
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "zk8EDN7UX6CkXyKg",
+          "name": "OpenAI account 75"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/Ronin101010/ITMOv2"
+        },
+        "events": [
+          "pull_request",
+          "issue_comment"
+        ],
+        "options": {}
+      },
+      "id": "4db6e890-4b0e-4fbb-be97-fe31746a8b47",
+      "name": "PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [
+        640,
+        256
+      ],
+      "webhookId": "c6a30e53-bda5-4922-87f3-8cdfb399a35f",
+      "notesInFlow": false,
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/Ronin101010/ITMOv2"
+        },
+        "issueNumber": "={{ $('PR Trigger').first().json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "ReviewedByAI"
+            }
+          ]
+        }
+      },
+      "id": "16b3c188-dd85-40a9-9601-647f4c7974b0",
+      "name": "Add Label to PR",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        2416,
+        256
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python developer.\n\nСделай code review ТОЛЬКО изменённых строк (+) в diff.\nНайди:\n- баги\n- проблемы безопасности\n- регрессии\n- проблемы производительности\n- нарушения best practices\n\nВ diff каждая строка новой версии (RIGHT) размечена меткой [R<номер>].\nСтроки с изменениями помечены как `[R<номер>] + <код>`.\n\nВерни ответ СТРОГО в формате JSON (без markdown-обёрток и без пояснений вне JSON):\n\n{\"comments\":[{\"path\":\"путь/к/файлу\",\"line\":42,\"body\":\"текст комментария\"}]}\n\nПравила:\n- path — путь к файлу из заголовка === FILE: ... ===\n- line — число из метки [R<номер>] именно той строки (+), к которой относится замечание. Не пересчитывай номера строк вручную!\n- body — текст комментария на русском или английском\n- Комментируй только строки, которые помечены знаком +\n\n{{ $json.numberedDiff }}",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "id": "0471d32f-6623-499c-8183-dd389d8c3a08",
+      "name": "Code Review Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1792,
+        256
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8a30f6b3-d206-4e5c-9cf0-32ebe615ebb2",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "created",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        256
+      ],
+      "id": "95ef7680-8170-49b7-b758-1b765726120d",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "58d0c6c0-9b01-4198-b792-3c925e1d7543",
+              "leftValue": "={{ $json.body.comment.body }}",
+              "rightValue": "/make_ai_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        240
+      ],
+      "id": "32e08924-71e2-4c24-bcfd-2e67e45280b7",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "58d0c6c0-9b01-4198-b792-3c925e1d7543",
+              "leftValue": "={{ $json.body.comment.body }}",
+              "rightValue": "/make_other_ai_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        16
+      ],
+      "id": "b5483f1f-790c-41f6-895a-c110fd101fe9",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python developer.\n\nСделай code review ТОЛЬКО изменённых строк (+) в diff.\nНайди:\n- баги\n- проблемы безопасности\n- регрессии\n- проблемы производительности\n- нарушения best practices\n\nВ diff каждая строка новой версии (RIGHT) размечена меткой [R<номер>].\nСтроки с изменениями помечены как `[R<номер>] + <код>`.\n\nВерни ответ СТРОГО в формате JSON (без markdown-обёрток и без пояснений вне JSON):\n\n{\"comments\":[{\"path\":\"путь/к/файлу\",\"line\":42,\"body\":\"текст комментария\"}]}\n\nПравила:\n- path — путь к файлу из заголовка === FILE: ... ===\n- line — число из метки [R<номер>] именно той строки (+), к которой относится замечание. Не пересчитывай номера строк вручную!\n- body — текст комментария на русском или английском\n- Комментируй только строки, которые помечены знаком +\n\n{{ $json.numberedDiff }}",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "id": "257fe6f4-04bc-4e40-b509-c18dab22daeb",
+      "name": "Code Review Agent3",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1792,
+        -64
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-4.1"
+        },
+        "options": {}
+      },
+      "id": "aefd938c-2bba-4825-bdfb-066b12255b5c",
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1792,
+        96
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "zk8EDN7UX6CkXyKg",
+          "name": "OpenAI account 75"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mteQtlrsz2D5ac3d",
+          "mode": "list",
+          "cachedResultName": "PR_reviews",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/mteQtlrsz2D5ac3d"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pr_key",
+              "keyValue": "={{ $json.body.repository.full_name }}#{{ $json.body.issue.number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        240
+      ],
+      "id": "cde82e4c-fb5f-4538-9ef3-c4b63d54f596",
+      "name": "If row does not exist2"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "mteQtlrsz2D5ac3d",
+          "mode": "list",
+          "cachedResultName": "PR_reviews",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/mteQtlrsz2D5ac3d"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pr_key": "={{ $('PR Trigger').first().json.body.repository.full_name }}#{{ $('PR Trigger').first().json.body.issue.number }}"
+          },
+          "matchingColumns": [
+            "pr_key"
+          ],
+          "schema": [
+            {
+              "id": "pr_key",
+              "displayName": "pr_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2576,
+        256
+      ],
+      "id": "5b970b9a-4841-47d8-840d-7419486105a1",
+      "name": "Insert row1"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mteQtlrsz2D5ac3d",
+          "mode": "list",
+          "cachedResultName": "PR_reviews",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/mteQtlrsz2D5ac3d"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pr_key",
+              "keyValue": "={{ $json.body.repository.full_name }}#{{ $json.body.issue.number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        0
+      ],
+      "id": "a3754e79-c809-499f-963f-ecf2c628a01d",
+      "name": "If row does not exist3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -512
+      ],
+      "id": "5365491a-cb89-465d-8755-3462bdd72174",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const diff = $input.first().json.data || '';\nconst lines = [];\nconst allowedLines = {};\nlet currentFile = null;\nlet newLine = 0;\n\nfor (const rawLine of diff.split('\\n')) {\n  const raw = rawLine.replace(/\\r$/, '');\n  if (raw.startsWith('+++ ')) {\n    let p = raw.slice(4).trim();\n    if (p.startsWith('\"') && p.endsWith('\"')) p = p.slice(1, -1);\n    if (p.startsWith('b/')) p = p.slice(2);\n    currentFile = p === '/dev/null' ? null : p;\n    if (currentFile) {\n      allowedLines[currentFile] = [];\n      lines.push(`\\n=== FILE: ${currentFile} ===`);\n    }\n  } else if (raw.startsWith('@@')) {\n    const m = raw.match(/\\+(\\d+)/);\n    if (m) newLine = parseInt(m[1], 10);\n    lines.push(raw);\n  } else if (currentFile) {\n    if (raw.startsWith('+') && !raw.startsWith('+++')) {\n      allowedLines[currentFile].push(newLine);\n      lines.push(`[R${newLine}] + ${raw.slice(1)}`);\n      newLine++;\n    } else if (raw.startsWith(' ')) {\n      lines.push(`[R${newLine}]   ${raw.slice(1)}`);\n      newLine++;\n    } else if (raw.startsWith('-')) {\n      lines.push(`[DEL] - ${raw.slice(1)}`);\n    } else if (raw.startsWith('\\\\')) {\n      // No newline at end of file\n    } else {\n      lines.push(raw);\n    }\n  }\n}\n\nreturn [{\n  json: {\n    numberedDiff: lines.join('\\n'),\n    allowedLines\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        0
+      ],
+      "id": "ca8244c7-81aa-4e52-aebc-0624e8cd94ef",
+      "name": "Number Diff1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const diff = $input.first().json.data || '';\nconst lines = [];\nconst allowedLines = {};\nlet currentFile = null;\nlet newLine = 0;\n\nfor (const rawLine of diff.split('\\n')) {\n  const raw = rawLine.replace(/\\r$/, '');\n  if (raw.startsWith('+++ ')) {\n    let p = raw.slice(4).trim();\n    if (p.startsWith('\"') && p.endsWith('\"')) p = p.slice(1, -1);\n    if (p.startsWith('b/')) p = p.slice(2);\n    currentFile = p === '/dev/null' ? null : p;\n    if (currentFile) {\n      allowedLines[currentFile] = [];\n      lines.push(`\\n=== FILE: ${currentFile} ===`);\n    }\n  } else if (raw.startsWith('@@')) {\n    const m = raw.match(/\\+(\\d+)/);\n    if (m) newLine = parseInt(m[1], 10);\n    lines.push(raw);\n  } else if (currentFile) {\n    if (raw.startsWith('+') && !raw.startsWith('+++')) {\n      allowedLines[currentFile].push(newLine);\n      lines.push(`[R${newLine}] + ${raw.slice(1)}`);\n      newLine++;\n    } else if (raw.startsWith(' ')) {\n      lines.push(`[R${newLine}]   ${raw.slice(1)}`);\n      newLine++;\n    } else if (raw.startsWith('-')) {\n      lines.push(`[DEL] - ${raw.slice(1)}`);\n    } else if (raw.startsWith('\\\\')) {\n      // No newline at end of file\n    } else {\n      lines.push(raw);\n    }\n  }\n}\n\nreturn [{\n  json: {\n    numberedDiff: lines.join('\\n'),\n    allowedLines\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        240
+      ],
+      "id": "feb8fe5e-17e8-43e8-978a-97b49a7b006a",
+      "name": "Number Diff"
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponseRaw = $input.first().json.output || '';\nconst aiResponse = aiResponseRaw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n\nconst allowedLines = $('Number Diff1').first().json.allowedLines || {};\n\nlet comments = [];\ntry {\n  const parsed = JSON.parse(aiResponse);\n  comments = Array.isArray(parsed.comments) ? parsed.comments : [];\n} catch (e) {\n  throw new Error('AI вернул невалидный JSON: ' + aiResponse);\n}\n\nconst unique = [];\nconst seen = new Set();\n\nfor (const c of comments) {\n  if (!c || !c.path || typeof c.line !== 'number') continue;\n  const allowed = allowedLines[c.path];\n  if (!allowed || !allowed.includes(c.line)) continue;\n  const key = `${c.path}#${c.line}`;\n  if (seen.has(key)) continue;\n  seen.add(key);\n  unique.push({\n    path: c.path,\n    line: c.line,\n    side: 'RIGHT',\n    body: c.body || ''\n  });\n}\n\nreturn [{\n  json: {\n    requestBody: {\n      event: 'COMMENT',\n      body: 'AI Code Review',\n      comments: unique\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -64
+      ],
+      "id": "f09cf79c-57a7-4f9e-9f7a-738849c0ef6e",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $('PR Trigger').first().json.body.repository.full_name }}/pulls/{{ $('PR Trigger').first().json.body.issue.number }}/reviews",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2256,
+        256
+      ],
+      "id": "aa9735b7-a317-4450-bd6a-5a1f05b207bf",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.body.repository.full_name }}/pulls/{{ $json.body.issue.number }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.diff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "29584211-791b-44d4-b94a-fa5a21ddcd06",
+      "name": "Get file's PR info",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1440,
+        240
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.body.repository.full_name }}/pulls/{{ $json.body.issue.number }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.diff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "561a1d9a-e59f-4395-b8cf-7699ff1e34e6",
+      "name": "Get file's PR info1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1440,
+        0
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponseRaw = $input.first().json.output || '';\nconst aiResponse = aiResponseRaw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n\nconst allowedLines = $('Number Diff').first().json.allowedLines || {};\n\nlet comments = [];\ntry {\n  const parsed = JSON.parse(aiResponse);\n  comments = Array.isArray(parsed.comments) ? parsed.comments : [];\n} catch (e) {\n  throw new Error('AI вернул невалидный JSON: ' + aiResponse);\n}\n\nconst unique = [];\nconst seen = new Set();\n\nfor (const c of comments) {\n  if (!c || !c.path || typeof c.line !== 'number') continue;\n  const allowed = allowedLines[c.path];\n  if (!allowed || !allowed.includes(c.line)) continue;\n  const key = `${c.path}#${c.line}`;\n  if (seen.has(key)) continue;\n  seen.add(key);\n  unique.push({\n    path: c.path,\n    line: c.line,\n    side: 'RIGHT',\n    body: c.body || ''\n  });\n}\n\nreturn [{\n  json: {\n    requestBody: {\n      event: 'COMMENT',\n      body: 'AI Code Review',\n      comments: unique\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        256
+      ],
+      "id": "220c8a61-97ee-4d2f-8195-a7849d9434d8",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Review Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PR Trigger": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label to PR": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Review Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Review Agent3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Review Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist2": {
+      "main": [
+        [
+          {
+            "node": "Get file's PR info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist3": {
+      "main": [
+        [
+          {
+            "node": "Get file's PR info1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Add Label to PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file's PR info": {
+      "main": [
+        [
+          {
+            "node": "Number Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file's PR info1": {
+      "main": [
+        [
+          {
+            "node": "Number Diff1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Number Diff": {
+      "main": [
+        [
+          {
+            "node": "Code Review Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Number Diff1": {
+      "main": [
+        [
+          {
+            "node": "Code Review Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a411af86-cf6e-4966-ac1d-535a17d31517",
+  "meta": {
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "HPpTzm4JEASsqGdd",
+  "tags": []
+}
