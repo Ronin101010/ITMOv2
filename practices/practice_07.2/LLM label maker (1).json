@@ -1,0 +1,129 @@
+{
+  "name": "LLM label maker",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Классифицируй GitHub Issue на основе двух\nпараметров.\nЗаголовок: {{ $json.issue_title }}\nОписание: {{ $json.issue_description }}\n\nconfidence < 0.8 → type: unknown\nReturn ONLY JSON: { \"type\": \"bug\",   \"confidence\":\n0.91 } \nTypes: bug | task | feature | unknown",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -64,
+        -96
+      ],
+      "id": "b824cf09-5f15-456e-a111-ff5c83a59437",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"type\": \"bug\",\n\"confidence\": 0.91 \n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        112
+      ],
+      "id": "49a5d53c-c935-4ec1-8198-6efb332e75f8",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        112
+      ],
+      "id": "e6976dfe-835f-4bfe-9148-238a6a9e5b1c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "zk8EDN7UX6CkXyKg",
+          "name": "OpenAI account 75"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "issue"
+            },
+            {
+              "name": "issue_description"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        -96
+      ],
+      "id": "0f1e9bb9-1236-42c5-a2e5-78aff7eb0253",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aa5d64ea-6554-4877-afc6-46d5d8627da7",
+  "meta": {
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "puliVCI0kkaHF7sb",
+  "tags": []
+}

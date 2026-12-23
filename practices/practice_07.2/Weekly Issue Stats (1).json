@@ -1,0 +1,555 @@
+{
+  "name": "Weekly Issue Stats",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * MON"
+            }
+          ]
+        }
+      },
+      "id": "cc033f67-466e-4b8a-b7d5-acd7200cbb99",
+      "name": "Cron 0 9 * * MON",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "week-start",
+              "name": "week_start",
+              "value": "={{ $now.minus({days: 7}).startOf('week').toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "since-date",
+              "name": "since",
+              "value": "={{ $now.minus({days: 7}).startOf('week').toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "491ed77f-c52c-4cc3-b34d-deb54121b1d9",
+      "name": "Set week params",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -32,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/Ronin101010/geometric-lib/issues?state=all&since={{ $('Set week params').first().json.since }}&per_page=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8a161ad-1de9-4b6e-ab6c-54d910b73c90",
+      "name": "GitHub Issues (week)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        976
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/Ronin101010/geometric-lib/issues/comments?since={{ $('Set week params').first().json.since }}&per_page=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "941d31b8-d9d1-4f38-a96f-7551bd55e08c",
+      "name": "GitHub Issue Comments (week)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        976
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/Ronin101010/geometric-lib/pulls?state=all&sort=updated&direction=desc&per_page=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dfd78b70-2dd8-44e5-bee4-b0e45c616eb3",
+      "name": "GitHub Pulls (week)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        688,
+        976
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/Ronin101010/geometric-lib/commits?since={{ $('Set week params').first().json.since }}&per_page=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ecd3ab7c-d37f-4339-9b1b-29cfdb24a80e",
+      "name": "GitHub Commits (week)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        976
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8a2Shh4vBywI3UA5",
+          "name": "Bearer Auth account 45"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function getAll(nodeName) {\n  if (!$(nodeName).isExecuted) return [];\n  return $(nodeName).all().flatMap(item => {\n    const j = item.json;\n    return Array.isArray(j) ? j : [j];\n  });\n}\n\nconst issues = getAll('GitHub Issues (week)');\nconst pulls = getAll('GitHub Pulls (week)');\nconst comments = getAll('GitHub Issue Comments (week)');\nconst commits = getAll('GitHub Commits (week)');\n\nconst sinceStr = $('Set week params').first().json.since;\nconst sinceDate = new Date(sinceStr);\n\nconst byType = { bug: 0, task: 0, feature: 0, unknown: 0, pull_request: 0 };\nconst byAuthor = {};            // только issues + PR (сумма = total)\nconst allActivityByAuthor = {}; // вся активность\n\nfunction add(login, target) {\n  const author = login || 'unknown';\n  target[author] = (target[author] || 0) + 1;\n}\n\nlet issuesCount = 0;\nfor (const issue of issues) {\n  if (!issue || !issue.number || issue.pull_request || issue.state !== 'open') continue;\n  issuesCount++;\n\n  const labels = (issue.labels || []).map(l => (typeof l === 'string' ? l : l.name).toLowerCase());\n  let type = 'unknown';\n  if (labels.includes('bug')) type = 'bug';\n  else if (labels.includes('task')) type = 'task';\n  else if (labels.includes('feature')) type = 'feature';\n\n  byType[type]++;\n  add(issue.user?.login, byAuthor);\n  add(issue.user?.login, allActivityByAuthor);\n}\n\nlet pullsCount = 0;\nfor (const pr of pulls) {\n  if (!pr || !pr.number) continue;\n  const updated = new Date(pr.updated_at || pr.created_at);\n  if (!isNaN(sinceDate) && updated < sinceDate) continue;\n\n  pullsCount++;\n  byType.pull_request++;\n  add(pr.user?.login, byAuthor);\n  add(pr.user?.login, allActivityByAuthor);\n}\n\nlet commentsCount = 0;\nfor (const c of comments) {\n  if (!c || !c.id) continue;\n  commentsCount++;\n  add(c.user?.login, allActivityByAuthor);\n}\n\nlet commitsCount = 0;\nfor (const c of commits) {\n  if (!c || !c.sha) continue;\n  commitsCount++;\n  const authorName = c.author?.login || c.commit?.author?.name || 'unknown';\n  add(authorName, allActivityByAuthor);\n}\n\nconst total = byType.bug + byType.task + byType.feature + byType.unknown + byType.pull_request;\n\nreturn [{\n  json: {\n    week_start: $('Set week params').first().json.week_start,\n    by_type: byType,\n    by_author: byAuthor,\n    all_activity_by_author: allActivityByAuthor,\n    counts: {\n      issues: issuesCount,\n      pulls: pullsCount,\n      comments: commentsCount,\n      commits: commitsCount\n    },\n    total\n  }\n}];"
+      },
+      "id": "30bd923a-ac16-402d-ae81-5ee1498738d7",
+      "name": "Group stats by type & author",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        976
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "3u0989kRS5PqlGx3",
+          "mode": "list",
+          "cachedResultName": "weekly_stats",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/3u0989kRS5PqlGx3"
+        }
+      },
+      "id": "9de8309f-3295-4165-bb00-222e87ccdbd3",
+      "name": "Get previous week (Data Table)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        976
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const current = $('Group stats by type & author').first().json;\nconst allRows = $input.all().map(i => i.json).filter(r => r && r.week_start);\n\nconst currentTime = new Date(current.week_start).getTime();\nconst prevRows = allRows\n  .filter(r => new Date(r.week_start).getTime() < currentTime)\n  .sort((a, b) => new Date(b.week_start) - new Date(a.week_start));\n\nlet prev = prevRows[0] || null;\nif (prev) {\n  try {\n    prev.by_type = typeof prev.by_type === 'string' ? JSON.parse(prev.by_type) : prev.by_type;\n  } catch (e) {\n    prev.by_type = {};\n  }\n}\n\nfunction delta(curr, old) {\n  if (old == null || isNaN(old)) return null;\n  return curr - old;\n}\n\nconst pType = prev?.by_type || {};\nconst deltaByType = {\n  bug: delta(current.by_type.bug, pType.bug),\n  task: delta(current.by_type.task, pType.task),\n  feature: delta(current.by_type.feature, pType.feature),\n  unknown: delta(current.by_type.unknown, pType.unknown),\n  pull_request: delta(current.by_type.pull_request, pType.pull_request),\n  total: delta(current.total, prev?.total)\n};\n\nreturn [{\n  json: {\n    ...current,\n    prev_week_start: prev?.week_start || null,\n    delta_by_type: deltaByType\n  }\n}];"
+      },
+      "id": "cdb1b019-6643-4d72-bf63-9679b180e43a",
+      "name": "Calculate delta vs prev week",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "3u0989kRS5PqlGx3",
+          "mode": "list",
+          "cachedResultName": "weekly_stats",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/3u0989kRS5PqlGx3"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "week_start": "={{ $json.week_start }}",
+            "by_type": "={{ JSON.stringify($json.by_type) }}",
+            "by_author": "={{ JSON.stringify($json.by_author) }}",
+            "total": "={{ $json.total }}",
+            "delta_by_type": "={{ JSON.stringify($json.delta_by_type) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "week_start",
+              "displayName": "week_start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "by_type",
+              "displayName": "by_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "by_author",
+              "displayName": "by_author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "delta_by_type",
+              "displayName": "delta_by_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d737df95-e85c-45fb-aa71-1ba7ad57238a",
+      "name": "Save weekly stats",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1888,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==Ты — аналитик open-source проекта. По данным статистики Issues за неделю и изменению (Δ) к прошлой неделе напиши краткий AI-комментарий недели (3–5 предложений).\n\nТекущая неделя (week_start: {{ $('Calculate delta vs prev week').first().json.week_start }}):\n- bug: {{ $('Calculate delta vs prev week').first().json.by_type.bug }}\n- task: {{ $('Calculate delta vs prev week').first().json.by_type.task }}\n- feature: {{ $('Calculate delta vs prev week').first().json.by_type.feature }}\n- unknown: {{ $('Calculate delta vs prev week').first().json.by_type.unknown }}\n- pull_request: {{ $('Calculate delta vs prev week').first().json.by_type.pull_request }}\n- total (issues + PR): {{ $('Calculate delta vs prev week').first().json.total }}\n\nΔ к прошлой неделе (если null — прошлой недели ещё нет в базе):\n- bug: {{ $('Calculate delta vs prev week').first().json.delta_by_type.bug }}\n- task: {{ $('Calculate delta vs prev week').first().json.delta_by_type.task }}\n- feature: {{ $('Calculate delta vs prev week').first().json.delta_by_type.feature }}\n- unknown: {{ $('Calculate delta vs prev week').first().json.delta_by_type.unknown }}\n- pull_request: {{ $('Calculate delta vs prev week').first().json.delta_by_type.pull_request }}\n- total: {{ $('Calculate delta vs prev week').first().json.delta_by_type.total }}\n\nАвторы Issues и PR (сумма равна total): {{ JSON.stringify($('Calculate delta vs prev week').first().json.by_author) }}\nВся активность за неделю (issues + PR + комментарии + коммиты): {{ JSON.stringify($('Calculate delta vs prev week').first().json.all_activity_by_author) }}\nСчётчики активности: {{ JSON.stringify($('Calculate delta vs prev week').first().json.counts) }}\n\nНапиши комментарий на русском языке. Не считай расхождение между total (Issues + PR) и всей активностью ошибкой — это разные метрики.",
+        "batching": {}
+      },
+      "id": "e278162e-6937-4858-9b40-99bec2d7e776",
+      "name": "Basic LLM Chain (AI comment)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2128,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "5e473260-d3d0-49dc-8283-74001867c052",
+      "name": "OpenAI Chat Model (weekly)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2128,
+        1184
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "zk8EDN7UX6CkXyKg",
+          "name": "OpenAI account 75"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const stats = $('Calculate delta vs prev week').first().json;\nconst llmOut = $input.first().json || {};\nconst ai = llmOut.text || llmOut.output || llmOut.response || '';\n\nconst t = stats.by_type;\nconst d = stats.delta_by_type;\n\nconst row = (label, val, delta) => `<tr><td>${label}</td><td>${val}</td><td>${delta ?? '—'}</td></tr>`;\n\nconst html = `\n<h2>Еженедельная статистика GitHub Issues</h2>\n<p><b>Неделя:</b> ${stats.week_start}</p>\n<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">\n  <thead>\n    <tr><th>Тип</th><th>Кол-во</th><th>Δ к прошлой неделе</th></tr>\n  </thead>\n  <tbody>\n    ${row('bug', t.bug, d.bug)}\n    ${row('task', t.task, d.task)}\n    ${row('feature', t.feature, d.feature)}\n    ${row('unknown', t.unknown, d.unknown)}\n    ${row('total', stats.total, d.total)}\n  </tbody>\n</table>\n<h3>AI-комментарий недели</h3>\n<p>${ai}</p>\n`;\n\nreturn [{ json: { html, week_start: stats.week_start } }];"
+      },
+      "id": "a6c8b38b-247a-491f-a5e4-2eaff4aae9c2",
+      "name": "Build HTML email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2368,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Ugadaykto10@yandex.ru",
+        "toEmail": "Ugadaykto10@yandex.ru",
+        "subject": "=Weekly GitHub Issues stats {{ $json.week_start }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2608,
+        976
+      ],
+      "id": "9729086f-ac2e-406b-8ecf-31b9aa5757fa",
+      "name": "Send an Email",
+      "webhookId": "ffaf8ad2-a485-4ed2-b558-6293e0dad23c",
+      "credentials": {
+        "smtp": {
+          "id": "Nmt82BaIPGbEx086",
+          "name": "SMTP account 27"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cron 0 9 * * MON": {
+      "main": [
+        [
+          {
+            "node": "Set week params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set week params": {
+      "main": [
+        [
+          {
+            "node": "GitHub Issues (week)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Issues (week)": {
+      "main": [
+        [
+          {
+            "node": "GitHub Issue Comments (week)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Issue Comments (week)": {
+      "main": [
+        [
+          {
+            "node": "GitHub Pulls (week)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Pulls (week)": {
+      "main": [
+        [
+          {
+            "node": "GitHub Commits (week)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Commits (week)": {
+      "main": [
+        [
+          {
+            "node": "Group stats by type & author",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group stats by type & author": {
+      "main": [
+        [
+          {
+            "node": "Get previous week (Data Table)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get previous week (Data Table)": {
+      "main": [
+        [
+          {
+            "node": "Calculate delta vs prev week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate delta vs prev week": {
+      "main": [
+        [
+          {
+            "node": "Save weekly stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save weekly stats": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain (AI comment)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain (AI comment)": {
+      "main": [
+        [
+          {
+            "node": "Build HTML email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML email": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (weekly)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain (AI comment)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "939f4ae5-2814-4668-b9b7-0e1090d5eed6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "pDIpLEdOulBia48q",
+  "tags": []
+}

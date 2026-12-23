@@ -1,0 +1,710 @@
+{
+  "name": "My workflow 7.2",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "geometric-lib",
+          "mode": "list",
+          "cachedResultName": "geometric-lib",
+          "cachedResultUrl": "https://github.com/Ronin101010/geometric-lib"
+        },
+        "events": [
+          "issues"
+        ],
+        "options": {}
+      },
+      "id": "cedbef3d-3378-41f5-80ea-310caec4b838",
+      "name": "PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [
+        -1440,
+        -16
+      ],
+      "webhookId": "c6a30e53-bda5-4922-87f3-8cdfb399a35f",
+      "notesInFlow": false,
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35b6a6ef-093f-4482-becd-16d0d4a0175b",
+              "name": "issue_title",
+              "value": "={{ $json.body.issue.title }}",
+              "type": "string"
+            },
+            {
+              "id": "5ac1143f-c3ba-44d0-ac8b-ce6dac708ce6",
+              "name": "issue_description",
+              "value": "={{ $json.body.issue.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -496,
+        0
+      ],
+      "id": "2ed7cd73-a941-4167-9a7b-2ebecd03cae8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "bug",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "42ef8bf5-2bda-4485-90ba-37ef14545799"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bug"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f4dc1472-ab8a-48a2-b4d4-5e3d1533842c",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "08fbd854-f775-4e0a-b9f7-e64b10da19f8",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "feature",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "feature"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8667b9cd-9825-4662-a87b-7d7999cf1480",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unknown"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "affb7d70-0f87-41f3-b3f1-8cb26fc8bbac",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7c528a9c-9cd5-46ba-9196-d41cebcca2aa",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "opened",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1232,
+        -16
+      ],
+      "id": "7cec2d2c-2a35-4e22-8c7c-0369e5f2eeca",
+      "name": "issue open"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4adc4de1-2552-4c50-afa1-dcdcbddc6881",
+              "leftValue": "={{ $json.body.issue.author_association }}",
+              "rightValue": "NONE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -752,
+        16
+      ],
+      "id": "9efab093-937d-467f-a678-19cb5e60d1cd",
+      "name": "first time author"
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "geometric-lib",
+          "mode": "list",
+          "cachedResultName": "geometric-lib",
+          "cachedResultUrl": "https://github.com/Ronin101010/geometric-lib"
+        },
+        "issueNumber": "={{ $json.body.issue.number }}",
+        "body": "=Привет, @{{ $json.body.issue.user.login }}! Спасибо за первое обращение. Перед началом работы загляни в CONTRIBUTING.md: там собраны правила участия в проекте."
+      },
+      "id": "9d3da6ee-6dd7-4b16-858a-2ca872213b7b",
+      "name": "GitHub Robot1",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        -576,
+        -240
+      ],
+      "webhookId": "4392c85d-31e9-4ebd-8f4d-d556cbb8f3e0",
+      "typeVersion": 1.1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "geometric-lib",
+          "mode": "list",
+          "cachedResultName": "geometric-lib",
+          "cachedResultUrl": "https://github.com/Ronin101010/geometric-lib"
+        },
+        "issueNumber": "={{ $('PR Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "first-time-contributor"
+            }
+          ]
+        }
+      },
+      "id": "af933e07-0310-4d37-94aa-f8fbff8f5f4e",
+      "name": "GitHub Robot",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        -352,
+        -240
+      ],
+      "webhookId": "4392c85d-31e9-4ebd-8f4d-d556cbb8f3e0",
+      "typeVersion": 1.1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "puliVCI0kkaHF7sb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/puliVCI0kkaHF7sb",
+          "cachedResultName": "LLM label maker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "issue",
+              "displayName": "issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "issue_description",
+              "displayName": "issue_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "db57ca13-4468-4c9e-ab4f-48775295c6fc",
+      "name": "Call 'LLM label maker'"
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "geometric-lib",
+          "mode": "list",
+          "cachedResultName": "geometric-lib",
+          "cachedResultUrl": "https://github.com/Ronin101010/geometric-lib"
+        },
+        "issueNumber": "={{ $('PR Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "={{ $json.output.type }}"
+            }
+          ]
+        }
+      },
+      "id": "6d286c6a-ebdb-4713-b44d-73619bbd65eb",
+      "name": "label",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        272,
+        -144
+      ],
+      "webhookId": "4392c85d-31e9-4ebd-8f4d-d556cbb8f3e0",
+      "typeVersion": 1.1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "Ronin101010",
+          "mode": "list",
+          "cachedResultName": "Ronin101010",
+          "cachedResultUrl": "https://github.com/Ronin101010"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "geometric-lib",
+          "mode": "list",
+          "cachedResultName": "geometric-lib",
+          "cachedResultUrl": "https://github.com/Ronin101010/geometric-lib"
+        },
+        "issueNumber": "={{ $('PR Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "=needs-triage"
+            }
+          ]
+        }
+      },
+      "id": "5d91638f-ad55-432c-9103-18307a64b331",
+      "name": "label1",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        272,
+        -16
+      ],
+      "webhookId": "4392c85d-31e9-4ebd-8f4d-d556cbb8f3e0",
+      "typeVersion": 1.1,
+      "credentials": {
+        "githubApi": {
+          "id": "LaK0HeWUZJooTsTM",
+          "name": "GitHub account 82"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "CAwn60ePwWV5ZXbx",
+          "mode": "list",
+          "cachedResultName": "processed_issues",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/CAwn60ePwWV5ZXbx"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $json.body.issue.number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -992,
+        -16
+      ],
+      "id": "e7bb32bb-15b0-471b-b127-1c67c53fa2c0",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "CAwn60ePwWV5ZXbx",
+          "mode": "list",
+          "cachedResultName": "processed_issues",
+          "cachedResultUrl": "/projects/N5zOG0G3LARgyEDh/datatables/CAwn60ePwWV5ZXbx"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issue_id": "={{ $('PR Trigger').item.json.body.issue.number }}",
+            "author": "={{ $('PR Trigger').item.json.body.issue.user.login }}",
+            "created_at": "={{ $('PR Trigger').item.json.body.issue.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "issue_id",
+              "displayName": "issue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        -144
+      ],
+      "id": "8e24e5fd-472c-4e7a-bcde-b4a52bcdd5c2",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "PR Trigger": {
+      "main": [
+        [
+          {
+            "node": "issue open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Call 'LLM label maker'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "issue open": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "first time author": {
+      "main": [
+        [
+          {
+            "node": "GitHub Robot1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Robot1": {
+      "main": [
+        [
+          {
+            "node": "GitHub Robot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'LLM label maker'": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "label1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "first time author",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "label": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "label1": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "44d488c4-14af-4897-bfe3-fcb8f38c4bcc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "8A0mikriaHY6Xd8I",
+  "tags": []
+}
