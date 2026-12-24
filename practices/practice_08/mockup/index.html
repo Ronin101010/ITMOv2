@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Быки и коровы — макет</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --error: #dc2626;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --radius: 12px;
+    }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page { max-width: 720px; margin: 0 auto; padding: var(--space-3) var(--space-2); }
+
+    /* Utility classes (subset to match the React markup) */
+    .max-w-md { max-width: 448px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-10 { margin-top: 40px; }
+    .p-6 { padding: 24px; }
+    .px-6 { padding-left: 24px; padding-right: 24px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-6 { gap: 24px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-md { border-radius: 6px; }
+    .border { border: 1px solid var(--border); }
+    .bg-card { background: var(--surface); }
+    .text-card-foreground { color: var(--text); }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04); }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .leading-none { line-height: 1; }
+    .text-destructive { color: var(--error); }
+    .text-green-600 { color: #16a34a; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .h-9 { height: 36px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .rounded-full { border-radius: 999px; }
+    .bg-primary { background: var(--primary); }
+    .text-primary-foreground { color: #fff; }
+    .bg-primary\/20 { background: rgba(37, 99, 235, 0.2); }
+    .placeholder\:text-muted-foreground::placeholder { color: var(--muted); }
+    .transition-all { transition: all .2s ease; }
+    .outline-none { outline: none; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .shrink-0 { flex-shrink: 0; }
+
+    /* Inputs */
+    .border-input { border-color: var(--border); }
+    input[data-slot="input"] {
+      background: #fff; /* mimic bg-transparent on white card */
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+
+    /* Buttons */
+    .inline-flex { display: inline-flex; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .focus-visible\:ring-\[3px\]:focus-visible { box-shadow: 0 0 0 3px rgba(37,99,235,0.3); }
+    .focus-visible\:border-ring:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .hover\:bg-primary\/90:hover { filter: brightness(0.95); }
+    .disabled\:opacity-50:disabled { opacity: .5; }
+    .disabled\:pointer-events-none:disabled { pointer-events: none; }
+
+    /* Progress */
+    .relative { position: relative; }
+    .overflow-hidden { overflow: hidden; }
+    .h-2 { height: 8px; }
+
+    /* State blocks */
+    .error-msg { display: none; margin-top: var(--space-1); color: var(--error); font-size: 14px; }
+    .result { display: none; margin-top: var(--space-2); }
+    .win { display: none; margin-top: var(--space-2); }
+    .lose { display: none; margin-top: var(--space-2); }
+
+    #app[data-state="error"] #guess { }
+    #app[data-state="error"] .error-msg { display: block; }
+    #app[data-state="result"] .result { display: block; }
+    #app[data-state="win"] .win { display: block; }
+    #app[data-state="lose"] .lose { display: block; }
+
+    /* Visible focus baseline */
+    :where(button, [href], input, select, textarea):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Reviewer switcher */
+    .switcher { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); flex-wrap: wrap; }
+    .switcher-title { font-weight: 600; }
+    .chip { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 6px 10px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+    .chip:hover { border-color: var(--primary); }
+  </style>
+  <!--
+    Макет для веб-игры «Быки и коровы».
+    На странице есть 5 состояний. Для переключения — кнопки внизу (только для ревью).
+  -->
+  </head>
+<body>
+  <div class="page">
+    <div id="app"
+         class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm max-w-md mx-auto mt-10 p-6 sm:px-4"
+         data-state="initial">
+      <div class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+        <h1 class="leading-none font-semibold">Быки и коровы</h1>
+      </div>
+      <div class="px-6">
+        <form class="space-y-3" action="#" onsubmit="return false;">
+          <div>
+            <label for="guess" class="flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50">Введите 4 уникальные цифры</label>
+            <input id="guess" name="guess" data-slot="input"
+                   class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
+                   type="text" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" aria-invalid="false" placeholder="Напр.: 1234" />
+            <p id="error" class="error-msg" role="alert">Цифры не должны повторяться</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button"
+                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[>svg]:px-3"
+                    id="checkBtn">Проверить</button>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <p class="bc">Быки: <span class="font-medium" id="bulls">1</span>, Коровы: <span class="font-medium" id="cows">2</span></p>
+            <div class="relative h-2 w-full overflow-hidden rounded-full bg-primary/20" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="h-full w-full flex-1 bg-primary transition-all" id="progressIndicator" style="transform: translateX(-50%)"></div>
+            </div>
+            <p class="tries">Осталось попыток: <span id="tries">9</span></p>
+          </div>
+
+          <div class="win" role="status" aria-live="polite">
+            <p class="text-green-600" id="winText">Победа! Число: 1234</p>
+            <button type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[>svg]:px-3" id="resetBtn">Играть снова</button>
+          </div>
+
+          <div class="lose" role="status" aria-live="polite">
+            <p class="text-destructive" id="loseText">Попытки закончились. Загадано: 1234</p>
+            <button type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 has-[>svg]:px-3" id="resetLoseBtn">Играть снова</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="switcher" aria-label="Переключатель состояния (для ревью)">
+      <span class="switcher-title">Состояние:</span>
+      <button type="button" class="chip" data-set="initial">Начальное</button>
+      <button type="button" class="chip" data-set="error">Ошибка</button>
+      <button type="button" class="chip" data-set="loading">Загрузка</button>
+      <button type="button" class="chip" data-set="result">Результат</button>
+      <button type="button" class="chip" data-set="win">Победа</button>
+      <button type="button" class="chip" data-set="lose">Поражение</button>
+    </div>
+
+    <noscript>Для просмотра разных состояний включите JavaScript.</noscript>
+  </div>
+
+  <script>
+    // Небольшой переключатель состояний для ревью (никакой бизнес-логики)
+    (function () {
+      var app = document.getElementById('app');
+      var chips = document.querySelectorAll('.switcher .chip');
+      var input = document.getElementById('guess');
+      var checkBtn = document.getElementById('checkBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var resetLoseBtn = document.getElementById('resetLoseBtn');
+      var bullsEl = document.getElementById('bulls');
+      var cowsEl = document.getElementById('cows');
+      var triesEl = document.getElementById('tries');
+      var progEl = document.getElementById('progressIndicator');
+      var winText = document.getElementById('winText');
+      var loseText = document.getElementById('loseText');
+
+      function applyState(state) {
+        app.setAttribute('data-state', state);
+        input.setAttribute('aria-invalid', state === 'error' ? 'true' : 'false');
+
+        // Defaults
+        checkBtn.disabled = false;
+        checkBtn.textContent = 'Проверить';
+
+        if (state === 'initial') {
+          input.value = '';
+          input.placeholder = 'Напр.: 1234';
+        }
+        if (state === 'error') {
+          input.value = '1123';
+        }
+        if (state === 'loading') {
+          checkBtn.disabled = true;
+          checkBtn.textContent = 'Проверка…';
+        }
+        if (state === 'result') {
+          input.value = '1234';
+          if (bullsEl) bullsEl.textContent = '1';
+          if (cowsEl) cowsEl.textContent = '2';
+          if (triesEl) triesEl.textContent = '9';
+          if (progEl) progEl.style.transform = 'translateX(-50%)';
+        }
+        if (state === 'win') {
+          input.value = '7569';
+          if (winText) winText.textContent = 'Победа! Число: 7569';
+        }
+        if (state === 'lose') {
+          if (loseText) loseText.textContent = 'Попытки закончились. Загадано: 7569';
+        }
+      }
+
+      chips.forEach(function (btn) {
+        btn.addEventListener('click', function () { applyState(btn.getAttribute('data-set')); });
+      });
+
+      if (resetBtn) { resetBtn.addEventListener('click', function () { applyState('initial'); }); }
+      if (resetLoseBtn) { resetLoseBtn.addEventListener('click', function () { applyState('initial'); }); }
+
+      // Демонстрация клик по основной кнопке: имитируем загрузку -> результат
+      checkBtn.addEventListener('click', function () {
+        applyState('loading');
+        window.setTimeout(function () { applyState('result'); }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
